@@ -138,7 +138,7 @@
           {
             "group": "iiko",
             "pages": [
-              "stop-list-iiko"
+              "intergrations/iiko/stop-list-iiko"
             ]
           }
         ]
