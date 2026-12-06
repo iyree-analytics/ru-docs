@@ -21,9 +21,41 @@ with IyreeClient(api_key="my-key") as client:
 
 Execute a Cube.js query. Handles JWT token refresh and "Continue wait" polling automatically.
 
+The same method runs a business-metrics query. Put every member reference on the virtual cube `metrics` (`metrics.revenue`, `metrics.department`). The response stays Cube.js-compatible: rows, annotations, and the echoed query use those metric names. `raw_response` also contains `iyreeMeta.cubeQuery`, the Cube.js query that was actually executed, so you can see which cube members the metrics were mapped to.
+
 ```python
 result = client.cube.load(query)
 ```
+
+#### Business metrics
+
+```python
+metrics = Cube("metrics")
+
+result = client.cube.load(Query(
+    measures=[metrics.measure("revenue")],
+    dimensions=[metrics.dimension("department")],
+))
+
+# Cube.js-compatible rows, named as metrics
+print(result.data)
+
+# Query submitted to Cube.js, with real cube members
+print(result.raw_response["iyreeMeta"]["cubeQuery"])
+# {
+#   "measures": ["orders_view.revenue"],
+#   "dimensions": ["orders_view.department_name"],
+#   "responseFormat": "compact"
+# }
+```
+
+Member references in `measures`, `dimensions`, `segments`, time dimensions, filters, and `order` all use `metrics.<name>`. A query that mixes `metrics.*` with real cube members is rejected. Metrics in one query must share a cube or view they are bound to; the platform picks that cube and rewrites the query before calling Cube.js.
+
+`responseFormat` for a metrics query is `compact`. Leave it unset, or set it to `"compact"`. Any other value is rejected. A standard cube query keeps the response format you send.
+
+`iyreeMeta` is present on a successful metrics response only. It is omitted for a standard cube query and for a Cube.js `Continue wait` response. `cubeQuery` is the query sent to Cube.js, with real member names. Inside `iyreeMeta` those names stay as cube members. For an array of queries, `cubeQuery` keeps the same array shape. `result.query`, `result.data`, and `result.annotation` stay in the `metrics` namespace.
+
+How bindings, compatibility, and cube selection work is described in [Бизнес показатели](/bi/metrics/index).
 
 #### Parameters
 
@@ -58,7 +90,7 @@ result = client.cube.load(query)
 </ResponseField>
 
 <ResponseField name="raw_response" type="Dict[str, Any]">
-  The full JSON response for advanced use cases.
+  The full JSON response for advanced use cases. For a metrics query this includes `iyreeMeta.cubeQuery`: the Cube.js query that was executed, with the cube members the metrics were mapped to.
 </ResponseField>
 
 #### Result methods
@@ -455,6 +487,22 @@ for cube in metadata["cubes"]:
     print(f"Cube: {cube['name']}")
     for measure in cube.get("measures", []):
         print(f"  Measure: {measure['name']}")
+```
+
+```python Business metrics
+from iyree import Cube, Query
+
+metrics = Cube("metrics")
+
+query = Query(
+    measures=[metrics.measure("revenue")],
+    dimensions=[metrics.dimension("department")],
+)
+
+with IyreeClient(api_key="my-key") as client:
+    result = client.cube.load(query)
+    print(result.data)
+    print(result.raw_response["iyreeMeta"]["cubeQuery"])
 ```
 
 ```python Async

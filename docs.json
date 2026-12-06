@@ -107,14 +107,26 @@
             ]
           },
           {
+            "group": "Бизнес показатели",
+            "pages": [
+              "bi/metrics/index"
+            ]
+          }
+        ]
+      },
+      {
+        "group": "API и SDK",
+        "icon": "code",
+        "pages": [
+          {
             "group": "Python SDK",
             "pages": [
-              "nachalo-raboty",
-              "dwh",
-              "cube",
-              "s3",
-              "key-value-store",
-              "ai-reports"
+              "api/python-sdk/nachalo-raboty",
+              "api/python-sdk/dwh",
+              "api/python-sdk/cube",
+              "api/python-sdk/s3",
+              "api/python-sdk/key-value-store",
+              "api/python-sdk/ai-reports"
             ]
           }
         ]
